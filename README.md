@@ -4,7 +4,7 @@
 
 ## Setup Instructions
 
-1. **Get and Configure a Tasmota device** I've got [this one](https://www.amazon.de/Eightree-Tasmota-Steckdose-Energiemessung-Echtzeit/dp/B0CHML3GZ3). Connect it to the same network as your SoundTouch speaker.
+1. **Get and Configure a Tasmota device** -  I've got [this smart plug](https://www.amazon.de/Eightree-Tasmota-Steckdose-Energiemessung-Echtzeit/dp/B0CHML3GZ3). Connect it to the same network as your SoundTouch speaker.
 2. **Set a static IP for SoundTouch** - Set a DHCP reservation for your SoundTouch speaker in your router.
 3. **Configure the Script:** Open `bose_bridge.be` in a text editor.
    * Scroll to the very bottom and replace `"192.168.178.86"` with the local IP address of your SoundTouch speaker.
