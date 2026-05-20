@@ -9,12 +9,10 @@ class BoseBridge
   var ip
   var presets
   var last_reconnect
-  var presets_synced
 
   def init(ip)
     self.ip = ip
     self.last_reconnect = tasmota.millis()
-    self.presets_synced = false
     
     # Preset Configuration
     # Contains both the actual stream URL for UPnP and the Name for the speaker's display.
@@ -33,9 +31,6 @@ class BoseBridge
   end
 
   def sync_presets()
-    if self.presets_synced
-      return
-    end
     print("BoseBridge: Syncing preset names to speaker display...")
     self._sync_preset_step(1)
   end
@@ -43,7 +38,6 @@ class BoseBridge
   def _sync_preset_step(i)
     if i > 6
       print("BoseBridge: Preset sync complete!")
-      self.presets_synced = true
       return
     end
     
