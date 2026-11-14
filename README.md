@@ -9,6 +9,7 @@
 3. **Configure the Script:** Open `bose_bridge.be` in a text editor.
    * Scroll to the very bottom and replace `"192.168.178.86"` with the local IP address of your SoundTouch speaker.
    * Edit the `self.presets` dictionary to include your desired streaming URLs (must be direct audio streams, e.g., MP3/Icecast) and the names you want to appear on the speaker's display. Leave unused presets as empty strings `""`.
+   * The second argument in `BoseBridge("192.168.178.86", 0)` identifies the relay powering the speaker: `0` means `POWER1`. Use `nil` if this Tasmota device does not supply the speaker's power.
 4. **Upload to Tasmota:** Open the Tasmota Web UI, go to **Consoles** -> **Manage File System**, and upload your modified `bose_bridge.be` file.
 
 ![Manage File System](./images/manage_file_system.png)
@@ -18,6 +19,31 @@
    load("bose_bridge.be")
    ```
 6. **Reboot:** Restart your Tasmota device. The script will automatically boot in the background, sync your presets, and wait for button presses!
+
+## Scheduled power off and on
+
+Tasmota timers can switch the speaker's relay off at midnight and on at 06:00. The bridge watches the configured relay, closes its old socket immediately when power goes off, and stops connection attempts while the speaker is off. When power returns, it attempts a fresh connection every five seconds until the speaker is available.
+
+Preset setup starts after the WebSocket upgrade succeeds. Each failed preset write retries after five seconds, since the speaker's preset service may take longer to start than its WebSocket service. Disconnecting cancels pending preset setup. The console should show `Speaker power OFF`, then `Speaker power ON`, `WebSocket stream established!`, and finally `Preset sync complete!`.
+
+To apply an updated script without restarting the plug or changing its relay state, upload it and run this in the Tasmota console:
+
+```text
+Br bose_bridge_driver.disconnect(); tasmota.remove_driver(bose_bridge_driver); load("bose_bridge.be")
+```
+
+When updating an older version that has no `disconnect()` method, use `bose_bridge_driver.cl.close()` in its place.
+
+## Regression checks
+
+Upload `tests/test_bose_bridge.be` alongside the script and run the following in the Tasmota console:
+
+```text
+Br load("test_bose_bridge.be")
+Br run_bridge_tests("bose_bridge.be")
+```
+
+The tests use fake sockets, HTTP clients, relay state, and time. They do not switch the physical relay or play audio.
 
 ## How it Works (A Bird's Eye View)
 
